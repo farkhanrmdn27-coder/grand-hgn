@@ -1,4 +1,4 @@
-const CACHE_NAME = "grand-hgn-portal-v4";
+const CACHE_NAME = "grand-hgn-portal-v5";
 const ASSETS = [
   "./",
   "./index.html",

@@ -424,14 +424,32 @@
     }
 
     const RETURN_URL = getReturnUrl();
-    document.getElementById("backLink").href = RETURN_URL;
+    const IS_POPUP = new URLSearchParams(window.location.search).get("mode") === "popup";
+    const backLinkEl = document.getElementById("backLink");
+    backLinkEl.href = RETURN_URL;
+    backLinkEl.addEventListener("click", function (ev) {
+      if (IS_POPUP && window.opener && !window.opener.closed) {
+        ev.preventDefault();
+        stopCamera();
+        window.close();
+        setTimeout(() => { window.location.replace(RETURN_URL); }, 250);
+      }
+    });
 
     let handled = false;
+    let ackReceived = false;
     let stream = null;
     let activeTrack = null;
     let scanTimer = null;
     let isDecoding = false;
     let frameTick = 0;
+
+    window.addEventListener("message", function (ev) {
+      if (ev.data && ev.data.type === "HGN_SCAN_ACK") {
+        ackReceived = true;
+        try { window.close(); } catch (_) {}
+      }
+    });
 
     let nativeDetector = null;
     let wasmDetector = null;
@@ -522,10 +540,30 @@
       handled = true;
       reticleBox.classList.add("detected");
       playBeep();
-      setStatus("✅ Terbaca: " + code + " — Membuka Daftar Harga...", "ok");
+      setStatus("✅ Terbaca: " + code + " — Mencari barang...", "ok");
       stopCamera();
+
       const sep = RETURN_URL.indexOf("?") > -1 ? "&" : "?";
-      window.location.replace(RETURN_URL + sep + "scan=" + encodeURIComponent(code));
+      const fallbackRedirect = () => {
+        window.location.replace(RETURN_URL + sep + "scan=" + encodeURIComponent(code));
+      };
+
+      if (window.opener && !window.opener.closed) {
+        try {
+          ackReceived = false;
+          window.opener.postMessage({ type: "HGN_BARCODE_SCAN", code: code }, "*");
+          setTimeout(() => {
+            if (ackReceived) {
+              try { window.close(); } catch (_) {}
+              setStatus("✅ Terbaca: " + code + " — Barang sudah dibuka di tab Daftar Harga!", "ok");
+            } else {
+              fallbackRedirect();
+            }
+          }, 350);
+          return;
+        } catch (_) {}
+      }
+      fallbackRedirect();
     }
 
     function acceptDetection(hit) {
