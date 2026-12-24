@@ -75,35 +75,23 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       min-height: 290px;
-      max-height: 54dvh;
+      max-height: 52dvh;
       background: #000000;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      user-select: none;
     }
 
-    #nativeVideo {
+    #camVideo {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: none;
-    }
-
-    #reader {
-      width: 100%;
-      height: 100%;
-    }
-
-    #reader video {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover !important;
-    }
-
-    /* Hide html5-qrcode built-in cluttered shaded overlay when we use our crisp reticle */
-    #qr-shaded-region {
-      border-color: rgba(7, 17, 43, 0.45) !important;
+      display: block;
+      transform-origin: center center;
+      transition: transform 0.2s ease;
     }
 
     .reticle-layer {
@@ -116,14 +104,19 @@
     }
 
     .reticle-box {
-      width: 82%;
-      max-width: 310px;
-      height: 130px;
+      width: 86%;
+      max-width: 340px;
+      height: 132px;
       border-radius: 16px;
-      border: 2px solid rgba(52, 211, 153, 0.9);
+      border: 2.5px solid rgba(52, 211, 153, 0.95);
       box-shadow: 0 0 0 9999px rgba(7, 17, 43, 0.42);
       position: relative;
       overflow: hidden;
+    }
+
+    .reticle-box.detected {
+      border-color: #22C55E;
+      box-shadow: 0 0 0 9999px rgba(6, 95, 70, 0.45), inset 0 0 24px rgba(34, 197, 94, 0.45);
     }
 
     .scan-laser {
@@ -133,16 +126,66 @@
       height: 2px;
       background: linear-gradient(90deg, transparent, #FB923C, #34D399, transparent);
       box-shadow: 0 0 10px rgba(52, 211, 153, 0.95);
-      animation: laserMove 2s ease-in-out infinite;
+      animation: laserMove 1.8s ease-in-out infinite;
     }
 
     @keyframes laserMove {
-      0%, 100% { top: 14%; }
-      50% { top: 84%; }
+      0%, 100% { top: 15%; }
+      50% { top: 85%; }
+    }
+
+    .engine-pill {
+      pointer-events: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 4;
+      background: rgba(7, 17, 43, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E0F2FE;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .tap-hint {
+      pointer-events: none;
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      background: rgba(7, 17, 43, 0.72);
+      color: #CBD5E1;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .focus-ring {
+      pointer-events: none;
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid #FACC15;
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 0;
+      z-index: 6;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .focus-ring.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
     }
 
     .status-bar {
-      padding: 12px 16px;
+      padding: 11px 16px;
       background: #0D1E4A;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       text-align: center;
@@ -163,10 +206,10 @@
 
     .controls {
       flex: 1;
-      padding: 16px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       background: #F8FAFC;
       color: #0F172A;
       border-radius: 22px 22px 0 0;
@@ -174,6 +217,47 @@
       position: relative;
       z-index: 5;
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    .zoom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 7px 10px;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      padding-left: 2px;
+    }
+
+    .zoom-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      border: 1px solid #CBD5E1;
+      background: #F1F5F9;
+      color: #334155;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .zoom-btn.active {
+      background: #0B1B43;
+      border-color: #0B1B43;
+      color: #FFFFFF;
     }
 
     .btn-row {
@@ -212,11 +296,11 @@
 
     .photo-btn {
       width: 100%;
-      border: 1px dashed #94A3B8;
+      border: 1.5px dashed #94A3B8;
       background: #FFFFFF;
       color: #0B1B43;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -273,28 +357,39 @@
       </a>
       <div class="title-group">
         <div class="title-main">Live Scan Barcode</div>
-        <div class="title-sub">Grand HGN • Android &amp; iPhone</div>
+        <div class="title-sub">Grand HGN • Scanner Pro v2</div>
       </div>
     </header>
 
-    <div class="viewport-wrap">
-      <video id="nativeVideo" playsinline muted autoplay></video>
-      <div id="reader"></div>
-      <div id="reticleLayer" class="reticle-layer">
-        <div class="reticle-box"><div class="scan-laser"></div></div>
+    <div id="viewportWrap" class="viewport-wrap" onclick="handleTapFocus(event)">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div id="enginePill" class="engine-pill">Menyiapkan Scanner Pro...</div>
+      <div class="reticle-layer">
+        <div id="reticleBox" class="reticle-box"><div class="scan-laser"></div></div>
       </div>
+      <div id="focusRing" class="focus-ring"></div>
+      <div class="tap-hint">Ketuk layar untuk fokus ulang • Jarak ideal 15–25 cm</div>
     </div>
 
-    <div id="statusBar" class="status-bar">Menyalakan kamera belakang...</div>
+    <div id="statusBar" class="status-bar">Menyalakan kamera HD...</div>
 
     <main class="controls">
+      <div class="zoom-row">
+        <span class="zoom-label">🔍 Zoom Barcode</span>
+        <div class="zoom-btns">
+          <button type="button" data-zoom="1" onclick="setZoomLevel(1)" class="zoom-btn active">1x</button>
+          <button type="button" data-zoom="1.5" onclick="setZoomLevel(1.5)" class="zoom-btn">1.5x</button>
+          <button type="button" data-zoom="2" onclick="setZoomLevel(2)" class="zoom-btn">2x</button>
+        </div>
+      </div>
+
       <div class="btn-row">
         <button id="btnTorch" type="button" onclick="toggleTorch()" class="ctrl-btn" disabled>🔦 Senter: OFF</button>
-        <button id="btnSwitchCam" type="button" onclick="switchCamera()" class="ctrl-btn" disabled>🔄 Ganti Kamera</button>
+        <button id="btnSwitchCam" type="button" onclick="switchCamera()" class="ctrl-btn" disabled>🔄 Ganti Lensa</button>
       </div>
 
       <label class="photo-btn">
-        <span>📷 Atau Ambil Foto Barcode</span>
+        <span>📷 Atau Ambil Foto Barcode (Jika Sulit Fokus)</span>
         <input id="photoInput" type="file" accept="image/*" capture="environment" onchange="scanFromPhoto(event)" class="hidden" />
       </label>
 
@@ -304,13 +399,19 @@
       </form>
 
       <div class="tips">
-        Jika gambar buram di jarak dekat, ketuk <strong>Ganti Kamera</strong> untuk pindah lensa utama, atau nyalakan <strong>Senter</strong> jika ruangan redup.
+        <strong>Tips cepat terbaca:</strong> Pakai <strong>Zoom 1.5x / 2x</strong> lalu tahan HP agak jauh (~20 cm) agar lensa fokus tajam. Jika masih buram, tekan <strong>Ganti Lensa</strong>.
       </div>
     </main>
   </div>
 
   <script>
     const DEFAULT_RETURN_URL = "https://script.google.com/macros/s/AKfycbyzPHoJoLgWrhMF-t-IolTYEVSC75qYzbIJCt9EoO9xlCupDDGtdlcUudF7cTCen9jh/exec";
+    const DESIRED_FORMATS = [
+      "ean_13", "ean_8", "upc_a", "upc_e",
+      "code_128", "code_39", "code_93",
+      "codabar", "itf", "qr_code", "data_matrix"
+    ];
+    const INSTANT_FORMATS = new Set(["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "qr_code", "data_matrix"]);
 
     function getReturnUrl() {
       try {
@@ -326,24 +427,55 @@
     document.getElementById("backLink").href = RETURN_URL;
 
     let handled = false;
-    let mode = ""; // "native" | "html5"
-    let nativeStream = null;
-    let nativeTimer = null;
-    let html5Instance = null;
+    let stream = null;
+    let activeTrack = null;
+    let scanTimer = null;
+    let isDecoding = false;
+    let frameTick = 0;
+
+    let nativeDetector = null;
+    let wasmDetector = null;
+    let wasmLoadedFrom = "";
+
     let cameras = [];
     let activeCamIdx = 0;
-    let torchOn = false;
-    let activeTrack = null;
+    let autoSwitchedMain = false;
 
+    let torchOn = false;
+    let currentZoom = 1;
+    let hwZoomCaps = null;
+
+    let lastCandidateCode = "";
+    let lastCandidateTime = 0;
+
+    // Reusable offscreen canvases for zero-GC live decoding
+    const roiCanvas = document.createElement("canvas");
+    const roiCtx = roiCanvas.getContext("2d", { willReadFrequently: true });
+    const fullCanvas = document.createElement("canvas");
+    const fullCtx = fullCanvas.getContext("2d", { willReadFrequently: true });
+
+    const videoEl = document.getElementById("camVideo");
     const statusBar = document.getElementById("statusBar");
-    const nativeVideo = document.getElementById("nativeVideo");
-    const readerEl = document.getElementById("reader");
+    const enginePill = document.getElementById("enginePill");
+    const reticleBox = document.getElementById("reticleBox");
+    const focusRing = document.getElementById("focusRing");
     const btnTorch = document.getElementById("btnTorch");
     const btnSwitchCam = document.getElementById("btnSwitchCam");
 
     function setStatus(text, type) {
       statusBar.textContent = text;
       statusBar.className = "status-bar" + (type ? " " + type : "");
+    }
+
+    function updateEnginePill() {
+      const engines = [];
+      if (nativeDetector) engines.push("Native");
+      if (wasmDetector) engines.push("ZXing C++");
+      const engTxt = engines.length ? engines.join(" + ") : "Memuat...";
+      const resTxt = (videoEl.videoWidth && videoEl.videoHeight)
+        ? (" • " + videoEl.videoWidth + "×" + videoEl.videoHeight)
+        : "";
+      enginePill.textContent = engTxt + resTxt;
     }
 
     function playBeep() {
@@ -355,45 +487,68 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.value = 1040;
-        gain.gain.value = 0.15;
+        osc.frequency.value = 1120;
+        gain.gain.value = 0.16;
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 110);
+        setTimeout(() => { try { osc.stop(); ctx.close(); } catch (_) {} }, 110);
       } catch (_) {}
     }
 
-    async function stopAllCameras() {
-      if (nativeTimer) { cancelAnimationFrame(nativeTimer); clearTimeout(nativeTimer); nativeTimer = null; }
-      if (nativeStream) {
-        nativeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
-        nativeStream = null;
+    function stopCamera() {
+      if (scanTimer) {
+        clearTimeout(scanTimer);
+        cancelAnimationFrame(scanTimer);
+        scanTimer = null;
       }
-      nativeVideo.srcObject = null;
-      nativeVideo.style.display = "none";
-      if (html5Instance) {
-        const inst = html5Instance;
-        html5Instance = null;
-        try { await inst.stop(); } catch (_) {}
-        try { inst.clear(); } catch (_) {}
+      isDecoding = false;
+      if (stream) {
+        stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        stream = null;
       }
+      videoEl.srcObject = null;
       activeTrack = null;
+      hwZoomCaps = null;
       torchOn = false;
       btnTorch.disabled = true;
       btnTorch.classList.remove("active");
       btnTorch.textContent = "🔦 Senter: OFF";
     }
 
-    async function onBarcodeDetected(rawCode) {
+    function onBarcodeDetected(rawCode) {
       const code = String(rawCode || "").trim();
       if (!code || handled) return;
       handled = true;
+      reticleBox.classList.add("detected");
       playBeep();
       setStatus("✅ Terbaca: " + code + " — Membuka Daftar Harga...", "ok");
-      await stopAllCameras();
+      stopCamera();
       const sep = RETURN_URL.indexOf("?") > -1 ? "&" : "?";
       window.location.replace(RETURN_URL + sep + "scan=" + encodeURIComponent(code));
+    }
+
+    function acceptDetection(hit) {
+      if (!hit || !hit.rawValue) return false;
+      const code = String(hit.rawValue).trim();
+      if (!code) return false;
+      const fmt = String(hit.format || "").toLowerCase();
+
+      // Format dengan checksum kuat langsung diterima agar super cepat
+      if (INSTANT_FORMATS.has(fmt) || code.length >= 8) {
+        onBarcodeDetected(code);
+        return true;
+      }
+
+      // Format 1D pendek tanpa checksum (mis. code_39 / itf pendek): butuh 2x cocok dalam 800ms agar tidak salah baca garis acak
+      const now = Date.now();
+      if (code === lastCandidateCode && (now - lastCandidateTime) < 850) {
+        onBarcodeDetected(code);
+        return true;
+      }
+      lastCandidateCode = code;
+      lastCandidateTime = now;
+      return false;
     }
 
     function submitManualCode(e) {
@@ -403,8 +558,132 @@
       onBarcodeDetected(val);
     }
 
+    /* ================= ENGINE INITIALIZATION (NATIVE + ZXING-C++ WASM) ================= */
+    async function initNativeDetector() {
+      if (!("BarcodeDetector" in window)) return null;
+      try {
+        const supported = await window.BarcodeDetector.getSupportedFormats();
+        if (!Array.isArray(supported) || !supported.length) return null;
+        const formats = DESIRED_FORMATS.filter(f => supported.indexOf(f) > -1);
+        if (!formats.length) return null;
+        return new window.BarcodeDetector({ formats });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loadWasmBarcodeDetector() {
+      if (wasmDetector) return wasmDetector;
+      const cdnList = [
+        {
+          name: "fastly",
+          script: "https://fastly.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js",
+          wasmBase: "https://fastly.jsdelivr.net/npm/zxing-wasm@"
+        },
+        {
+          name: "jsdelivr",
+          script: "https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/iife/ponyfill.min.js",
+          wasmBase: "https://cdn.jsdelivr.net/npm/zxing-wasm@"
+        },
+        {
+          name: "unpkg",
+          script: "https://unpkg.com/barcode-detector@3/dist/iife/ponyfill.min.js",
+          wasmBase: "https://unpkg.com/zxing-wasm@"
+        }
+      ];
+
+      for (let i = 0; i < cdnList.length; i++) {
+        const cdn = cdnList[i];
+        try {
+          if (!window.BarcodeDetectionAPI || !window.BarcodeDetectionAPI.BarcodeDetector) {
+            const loaded = await new Promise(resolve => {
+              const s = document.createElement("script");
+              s.src = cdn.script;
+              s.async = true;
+              s.onload = () => resolve(Boolean(window.BarcodeDetectionAPI && window.BarcodeDetectionAPI.BarcodeDetector));
+              s.onerror = () => resolve(false);
+              document.head.appendChild(s);
+            });
+            if (!loaded) continue;
+          }
+
+          const api = window.BarcodeDetectionAPI;
+          wasmLoadedFrom = cdn.name;
+          if (api.prepareZXingModule && api.ZXING_WASM_VERSION) {
+            const ver = api.ZXING_WASM_VERSION;
+            const base = cdn.wasmBase;
+            api.prepareZXingModule({
+              fireImmediately: true,
+              overrides: {
+                locateFile: function (path, prefix) {
+                  if (path.endsWith(".wasm")) {
+                    return base + ver + "/dist/reader/" + path;
+                  }
+                  return prefix + path;
+                }
+              }
+            });
+          }
+
+          const sup = await api.BarcodeDetector.getSupportedFormats();
+          const formats = DESIRED_FORMATS.filter(f => sup.indexOf(f) > -1);
+          wasmDetector = new api.BarcodeDetector({ formats: formats.length ? formats : undefined });
+          // Uji cepat dengan canvas kecil untuk memicu download & compile WASM sekarang
+          const warm = document.createElement("canvas");
+          warm.width = 16; warm.height = 16;
+          await wasmDetector.detect(warm);
+          updateEnginePill();
+          return wasmDetector;
+        } catch (_) {
+          wasmDetector = null;
+        }
+      }
+      return null;
+    }
+
+    /* ================= CAMERA OPTICS: LENS, ZOOM, TORCH, FOCUS ================= */
+    function isRearLabel(lbl) {
+      return /back|rear|belakang|environment|utama|main|wide|tele|macro/i.test(lbl) && !/front|depan|user|selfie/i.test(lbl);
+    }
+
+    function isBadLensLabel(lbl) {
+      return /ultra|0\.5|0\.6|macro|depth|tof|mono|ir\b|tele/i.test(lbl);
+    }
+
+    function pickBestRearIndex(list) {
+      if (!list || !list.length) return 0;
+      const tagged = list.map((c, idx) => ({ c, idx, lbl: String(c.label || "").toLowerCase() }));
+      const rears = tagged.filter(x => isRearLabel(x.lbl));
+      if (!rears.length) return list.length - 1;
+      const primary = rears.find(x => !isBadLensLabel(x.lbl));
+      return (primary || rears[0]).idx;
+    }
+
+    function updateZoomButtons() {
+      document.querySelectorAll(".zoom-btn").forEach(btn => {
+        const z = parseFloat(btn.getAttribute("data-zoom"));
+        btn.classList.toggle("active", Math.abs(z - currentZoom) < 0.05);
+      });
+    }
+
+    async function setZoomLevel(z) {
+      currentZoom = z;
+      updateZoomButtons();
+      if (activeTrack && hwZoomCaps) {
+        const clamped = Math.max(hwZoomCaps.min, Math.min(hwZoomCaps.max, z));
+        try {
+          await activeTrack.applyConstraints({ advanced: [{ zoom: clamped }] });
+          videoEl.style.transform = "scale(1)";
+          return;
+        } catch (_) {}
+      }
+      // Fallback digital visual zoom + tighter ROI crop when hardware zoom unavailable (e.g. iOS Safari)
+      videoEl.style.transform = z > 1 ? ("scale(" + z + ")") : "scale(1)";
+    }
+
     function setupTrackControls(track) {
       activeTrack = track || null;
+      hwZoomCaps = null;
       if (!track || !track.getCapabilities) {
         btnTorch.disabled = true;
         return;
@@ -414,8 +693,27 @@
         if (caps && caps.torch) {
           btnTorch.disabled = false;
         }
+        const adv = [];
         if (caps && Array.isArray(caps.focusMode) && caps.focusMode.indexOf("continuous") > -1) {
-          track.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+          adv.push({ focusMode: "continuous" });
+        }
+        if (caps && Array.isArray(caps.exposureMode) && caps.exposureMode.indexOf("continuous") > -1) {
+          adv.push({ exposureMode: "continuous" });
+        }
+        if (caps && caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number" && caps.zoom.max >= 1.5) {
+          hwZoomCaps = { min: caps.zoom.min, max: caps.zoom.max };
+          // Auto-set 1.5x pada HP yang mendukung hardware zoom agar barcode kecil langsung besar & tajam di jarak 20cm
+          const targetZ = Math.min(caps.zoom.max, 1.5);
+          if (currentZoom === 1 && targetZ >= 1.4) {
+            currentZoom = 1.5;
+            updateZoomButtons();
+            adv.push({ zoom: targetZ });
+          } else if (currentZoom > 1) {
+            adv.push({ zoom: Math.max(caps.zoom.min, Math.min(caps.zoom.max, currentZoom)) });
+          }
+        }
+        if (adv.length) {
+          track.applyConstraints({ advanced: adv }).catch(() => {});
         }
       } catch (_) {}
     }
@@ -433,197 +731,256 @@
       }
     }
 
-    function pickBestRearIndex(list) {
-      if (!list || !list.length) return 0;
-      const rear = list.map((c, idx) => ({ c, idx, lbl: String(c.label || "").toLowerCase() }))
-        .filter(x => /back|rear|belakang|environment/i.test(x.lbl));
-      if (!rear.length) return list.length - 1;
-      const nonUltra = rear.find(x => !/ultra|wide|0\.5|macro|depth|tele/i.test(x.lbl));
-      return (nonUltra || rear[0]).idx;
+    async function handleTapFocus(e) {
+      const rect = document.getElementById("viewportWrap").getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      focusRing.style.left = x + "px";
+      focusRing.style.top = y + "px";
+      focusRing.classList.add("show");
+      setTimeout(() => focusRing.classList.remove("show"), 550);
+
+      if (!activeTrack || !activeTrack.getCapabilities) return;
+      try {
+        const caps = activeTrack.getCapabilities();
+        if (caps && Array.isArray(caps.focusMode)) {
+          if (caps.focusMode.indexOf("single-shot") > -1) {
+            await activeTrack.applyConstraints({ advanced: [{ focusMode: "single-shot" }] });
+          }
+          if (caps.focusMode.indexOf("continuous") > -1) {
+            setTimeout(() => {
+              if (activeTrack) {
+                activeTrack.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+              }
+            }, 250);
+          }
+        }
+      } catch (_) {}
     }
 
-    async function loadHtml5QrcodeLib() {
-      if (window.Html5Qrcode) return true;
-      const urls = [
-        "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js",
-        "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"
-      ];
-      for (let i = 0; i < urls.length; i++) {
-        const ok = await new Promise(resolve => {
-          const s = document.createElement("script");
-          s.src = urls[i];
-          s.async = true;
-          s.onload = () => resolve(Boolean(window.Html5Qrcode));
-          s.onerror = () => resolve(false);
-          document.head.appendChild(s);
-        });
-        if (ok) return true;
+    async function startCamera(specificDeviceId) {
+      stopCamera();
+      setStatus("Menyalakan kamera HD...", "");
+
+      const constraintCandidates = specificDeviceId
+        ? [
+            { video: { deviceId: { exact: specificDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false },
+            { video: { deviceId: { exact: specificDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: { deviceId: { exact: specificDeviceId } }, audio: false }
+          ]
+        : [
+            { video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false },
+            { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: { facingMode: "environment" }, audio: false },
+            { video: true, audio: false }
+          ];
+
+      let lastErr = null;
+      for (let i = 0; i < constraintCandidates.length; i++) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraintCandidates[i]);
+          break;
+        } catch (err) {
+          lastErr = err;
+        }
       }
-      return false;
-    }
 
-    async function startNativeBarcodeScanner(deviceId) {
-      const detector = new window.BarcodeDetector({
-        formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "codabar", "itf", "qr_code"]
-      });
+      if (!stream) {
+        const msg = (lastErr && lastErr.name === "NotAllowedError")
+          ? "Izin kamera ditolak. Aktifkan izin kamera di browser lalu refresh, atau pakai tombol Foto di bawah."
+          : "Kamera gagal dibuka. Gunakan tombol Ambil Foto Barcode di bawah.";
+        setStatus(msg, "err");
+        return;
+      }
 
-      const videoConstraints = deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-        : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
+      videoEl.srcObject = stream;
+      await videoEl.play();
 
-      nativeStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-      nativeVideo.srcObject = nativeStream;
-      nativeVideo.style.display = "block";
-      readerEl.innerHTML = "";
-      await nativeVideo.play();
-
-      const track = nativeStream.getVideoTracks()[0];
+      const track = stream.getVideoTracks()[0];
       setupTrackControls(track);
 
+      // Enumerasi semua lensa setelah izin diberikan
       try {
         const devs = await navigator.mediaDevices.enumerateDevices();
-        cameras = devs.filter(d => d.kind === "videoinput").map(d => ({ id: d.deviceId, label: d.label || "" }));
-        if (track && track.getSettings && track.getSettings().deviceId) {
-          const curId = track.getSettings().deviceId;
-          const idx = cameras.findIndex(c => c.id === curId);
-          if (idx > -1) activeCamIdx = idx;
-        }
-        btnSwitchCam.disabled = cameras.length < 2;
-      } catch (_) {}
+        const allCams = devs.filter(d => d.kind === "videoinput").map(d => ({ id: d.deviceId, label: d.label || "" }));
+        if (allCams.length) {
+          // Urutkan lensa belakang dulu supaya tombol "Ganti Lensa" langsung pindah antar lensa belakang
+          const rears = allCams.filter(c => isRearLabel(c.label.toLowerCase()));
+          const others = allCams.filter(c => !isRearLabel(c.label.toLowerCase()));
+          cameras = rears.length ? rears.concat(others) : allCams;
 
-      mode = "native";
-      setStatus("Arahkan garis barcode ke dalam kotak hijau", "");
+          const curId = track && track.getSettings ? track.getSettings().deviceId : "";
+          const curIdx = cameras.findIndex(c => c.id === curId);
+          if (curIdx > -1) activeCamIdx = curIdx;
+          btnSwitchCam.disabled = cameras.length < 2;
 
-      const scanLoop = async () => {
-        if (handled || !nativeStream) return;
-        try {
-          if (nativeVideo.readyState >= 2) {
-            const found = await detector.detect(nativeVideo);
-            if (found && found.length > 0 && found[0].rawValue) {
-              onBarcodeDetected(found[0].rawValue);
-              return;
+          // Jika browser otomatis memilih lensa ultra-wide / macro (tidak bisa fokus dekat), pindah otomatis ke lensa utama
+          if (!specificDeviceId && !autoSwitchedMain && track && track.label && isBadLensLabel(track.label.toLowerCase())) {
+            const bestIdx = pickBestRearIndex(cameras);
+            if (bestIdx !== activeCamIdx && cameras[bestIdx] && cameras[bestIdx].id) {
+              autoSwitchedMain = true;
+              activeCamIdx = bestIdx;
+              return startCamera(cameras[bestIdx].id);
             }
           }
-        } catch (_) {}
-        nativeTimer = setTimeout(() => {
-          nativeTimer = requestAnimationFrame(scanLoop);
-        }, 120);
-      };
-      nativeTimer = requestAnimationFrame(scanLoop);
-    }
-
-    async function startHtml5Scanner(deviceId) {
-      const loaded = await loadHtml5QrcodeLib();
-      if (!loaded) throw new Error("Modul scanner gagal dimuat. Periksa koneksi internet.");
-
-      if (!cameras.length) {
-        try {
-          const list = await window.Html5Qrcode.getCameras();
-          if (Array.isArray(list) && list.length) {
-            cameras = list;
-            activeCamIdx = pickBestRearIndex(cameras);
-            btnSwitchCam.disabled = cameras.length < 2;
-          }
-        } catch (_) {}
-      }
-
-      const F = window.Html5QrcodeSupportedFormats;
-      const formats = F ? [
-        F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E,
-        F.CODE_128, F.CODE_39, F.CODE_93, F.CODABAR, F.ITF, F.QR_CODE
-      ].filter(v => v !== undefined) : undefined;
-
-      html5Instance = new window.Html5Qrcode("reader", {
-        formatsToSupport: formats,
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-        verbose: false
-      });
-
-      const config = {
-        fps: 12,
-        qrbox: (vw, vh) => ({
-          width: Math.min(310, Math.floor(vw * 0.84)),
-          height: Math.min(140, Math.floor(vh * 0.44))
-        }),
-        aspectRatio: 1.3333
-      };
-
-      const cameraIdOrConfig = deviceId || (cameras.length ? cameras[activeCamIdx].id : { facingMode: "environment" });
-      await html5Instance.start(cameraIdOrConfig, config, decodedText => {
-        onBarcodeDetected(decodedText);
-      }, () => {});
-
-      mode = "html5";
-      setStatus("Arahkan garis barcode ke dalam kotak hijau", "");
-
-      // Ambil track video aktif untuk fitur Senter & Autofocus
-      try {
-        const vid = readerEl.querySelector("video");
-        if (vid && vid.srcObject && vid.srcObject.getVideoTracks) {
-          setupTrackControls(vid.srcObject.getVideoTracks()[0]);
         }
       } catch (_) {}
-    }
 
-    async function initCamera(specificDeviceId) {
-      await stopAllCameras();
-      setStatus("Menyalakan kamera belakang...", "");
-      try {
-        let canNative = false;
-        if ("BarcodeDetector" in window) {
-          try {
-            const sup = await window.BarcodeDetector.getSupportedFormats();
-            if (Array.isArray(sup) && (sup.indexOf("ean_13") > -1 || sup.indexOf("code_128") > -1)) {
-              canNative = true;
-            }
-          } catch (_) {}
-        }
-
-        if (canNative && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          await startNativeBarcodeScanner(specificDeviceId);
-        } else {
-          await startHtml5Scanner(specificDeviceId);
-        }
-      } catch (err) {
-        try {
-          if (mode !== "html5") {
-            await startHtml5Scanner(specificDeviceId);
-            return;
-          }
-        } catch (_) {}
-        const msg = (err && err.name === "NotAllowedError")
-          ? "Izin kamera ditolak. Aktifkan izin kamera di browser lalu refresh, atau pakai tombol Foto di bawah."
-          : "Kamera belum bisa dibuka. Pastikan izin kamera aktif atau gunakan tombol Ambil Foto Barcode di bawah.";
-        setStatus(msg, "err");
-      }
+      updateEnginePill();
+      setStatus("Arahkan garis barcode ke dalam kotak hijau", "");
+      startScanLoop();
     }
 
     async function switchCamera() {
       if (cameras.length < 2) return;
       activeCamIdx = (activeCamIdx + 1) % cameras.length;
-      await initCamera(cameras[activeCamIdx].id);
+      currentZoom = 1;
+      updateZoomButtons();
+      videoEl.style.transform = "scale(1)";
+      await startCamera(cameras[activeCamIdx].id);
     }
 
-    function createCanvasVariant(img, maxDim, rotateDeg, enhanceContrast) {
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
-      if (rotateDeg === 90 || rotateDeg === 270) {
-        canvas.width = h;
-        canvas.height = w;
-      } else {
-        canvas.width = w;
-        canvas.height = h;
+    /* ================= 3-PASS HIGH-SENSITIVITY SCAN LOOP ================= */
+    function drawCenterCrop(enhanceContrast) {
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      if (!vw || !vh) return null;
+
+      // Jika pakai digital zoom (tanpa hardware zoom), persempit crop sesuai zoom
+      const digZoom = (!hwZoomCaps && currentZoom > 1) ? currentZoom : 1;
+      const cropW = Math.max(160, Math.round((vw * 0.90) / digZoom));
+      const cropH = Math.max(120, Math.round((vh * 0.48) / digZoom));
+      const sx = Math.max(0, Math.round((vw - cropW) / 2));
+      const sy = Math.max(0, Math.round((vh - cropH) / 2));
+
+      // Pertahankan resolusi tinggi (maks 1280px) agar garis barcode tipis tetap tajam
+      const scale = Math.min(1, 1280 / cropW);
+      const dw = Math.max(1, Math.round(cropW * scale));
+      const dh = Math.max(1, Math.round(cropH * scale));
+      if (roiCanvas.width !== dw || roiCanvas.height !== dh) {
+        roiCanvas.width = dw;
+        roiCanvas.height = dh;
       }
-      const ctx = canvas.getContext("2d");
+
+      roiCtx.drawImage(videoEl, sx, sy, cropW, cropH, 0, 0, dw, dh);
+
+      if (enhanceContrast) {
+        const imgData = roiCtx.getImageData(0, 0, dw, dh);
+        const d = imgData.data;
+        let minL = 255, maxL = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum < minL) minL = lum;
+          if (lum > maxL) maxL = lum;
+        }
+        const span = Math.max(40, maxL - minL);
+        const mult = 255 / span;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let v = (lum - minL) * mult;
+          v = (v - 128) * 1.45 + 128;
+          if (v < 0) v = 0;
+          else if (v > 255) v = 255;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        roiCtx.putImageData(imgData, 0, 0);
+      }
+
+      return roiCanvas;
+    }
+
+    function drawFullFrame() {
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      if (!vw || !vh) return null;
+      const scale = Math.min(1, 1080 / Math.max(vw, vh));
+      const dw = Math.max(1, Math.round(vw * scale));
+      const dh = Math.max(1, Math.round(vh * scale));
+      if (fullCanvas.width !== dw || fullCanvas.height !== dh) {
+        fullCanvas.width = dw;
+        fullCanvas.height = dh;
+      }
+      fullCtx.drawImage(videoEl, 0, 0, dw, dh);
+      return fullCanvas;
+    }
+
+    async function runOneScanTick() {
+      if (handled || !stream || isDecoding || videoEl.readyState < 2 || !videoEl.videoWidth) return;
+      isDecoding = true;
+      frameTick++;
+
+      try {
+        const mod = frameTick % 3;
+
+        // 1. Native BarcodeDetector (super cepat di Android Chrome)
+        if (nativeDetector) {
+          try {
+            const target = (mod === 1) ? videoEl : (drawCenterCrop(false) || videoEl);
+            const hits = await nativeDetector.detect(target);
+            if (hits && hits.length) {
+              for (let i = 0; i < hits.length; i++) {
+                if (acceptDetection(hits[i])) return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 2. ZXing-C++ WebAssembly (mesin utama di iPhone Safari & booster akurasi 1D di Android!)
+        if (wasmDetector && !handled) {
+          try {
+            let source = null;
+            if (mod === 0) source = drawCenterCrop(false);      // Center crop full-res tajam
+            else if (mod === 1) source = drawCenterCrop(true);  // Center crop kontras tinggi (anti silau/redup)
+            else source = drawFullFrame();                      // Full frame (baca barcode miring/vertikal)
+
+            if (source) {
+              const hits = await wasmDetector.detect(source);
+              if (hits && hits.length) {
+                for (let i = 0; i < hits.length; i++) {
+                  if (acceptDetection(hits[i])) return;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+      } finally {
+        isDecoding = false;
+      }
+    }
+
+    function startScanLoop() {
+      const loop = async () => {
+        if (handled || !stream) return;
+        await runOneScanTick();
+        if (handled || !stream) return;
+        scanTimer = setTimeout(() => {
+          scanTimer = requestAnimationFrame(loop);
+        }, 70);
+      };
+      scanTimer = requestAnimationFrame(loop);
+    }
+
+    /* ================= PHOTO FALLBACK (6-PASS ZXING-C++ & NATIVE) ================= */
+    function createCanvasVariant(img, maxDim, rotateDeg, enhanceContrast, centerZoom) {
+      const canvas = document.createElement("canvas");
+      const srcW = centerZoom ? Math.round(img.width * 0.65) : img.width;
+      const srcH = centerZoom ? Math.round(img.height * 0.55) : img.height;
+      const sx = centerZoom ? Math.round((img.width - srcW) / 2) : 0;
+      const sy = centerZoom ? Math.round((img.height - srcH) / 2) : 0;
+
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const w = Math.max(1, Math.round(srcW * scale));
+      const h = Math.max(1, Math.round(srcH * scale));
+      if (rotateDeg === 90 || rotateDeg === 270) { canvas.width = h; canvas.height = w; }
+      else { canvas.width = w; canvas.height = h; }
+
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
       ctx.rotate((rotateDeg * Math.PI) / 180);
-      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      ctx.drawImage(img, sx, sy, srcW, srcH, -w / 2, -h / 2, w, h);
       ctx.restore();
 
       if (enhanceContrast) {
@@ -631,21 +988,12 @@
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          const boosted = Math.max(0, Math.min(255, (gray - 128) * 1.65 + 128));
+          const boosted = Math.max(0, Math.min(255, (gray - 128) * 1.7 + 128));
           d[i] = d[i + 1] = d[i + 2] = boosted;
         }
         ctx.putImageData(imgData, 0, 0);
       }
       return canvas;
-    }
-
-    function canvasToFile(canvas) {
-      return new Promise((resolve, reject) => {
-        canvas.toBlob(blob => {
-          if (!blob) return reject(new Error("Blob gagal"));
-          resolve(new File([blob], "barcode.jpg", { type: "image/jpeg" }));
-        }, "image/jpeg", 0.92);
-      });
     }
 
     async function scanFromPhoto(e) {
@@ -659,66 +1007,56 @@
           const url = URL.createObjectURL(file);
           const el = new Image();
           el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
-          el.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Gambar gagal dibuka")); };
+          el.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Foto gagal dibuka")); };
           el.src = url;
         });
 
-        // 1. Coba Native BarcodeDetector dulu (sangat akurat untuk foto HD)
-        if ("BarcodeDetector" in window) {
-          try {
-            const det = new window.BarcodeDetector({
-              formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "code_93", "codabar", "itf", "qr_code"]
-            });
-            const c1 = createCanvasVariant(img, 1600, 0, false);
-            const r1 = await det.detect(c1);
-            if (r1 && r1.length && r1[0].rawValue) return onBarcodeDetected(r1[0].rawValue);
+        if (!wasmDetector) await loadWasmBarcodeDetector();
+        const detectors = [wasmDetector, nativeDetector].filter(Boolean);
+        if (!detectors.length) throw new Error("Mesin pembaca belum siap");
 
-            const c2 = createCanvasVariant(img, 1600, 90, false);
-            const r2 = await det.detect(c2);
-            if (r2 && r2.length && r2[0].rawValue) return onBarcodeDetected(r2[0].rawValue);
-          } catch (_) {}
-        }
-
-        // 2. Fallback multi-pass Html5Qrcode (diperkecil + kontras tinggi + rotasi 90 derajat)
-        const ok = await loadHtml5QrcodeLib();
-        if (!ok) throw new Error("Modul scanner tidak tersedia");
-        await stopAllCameras();
-
-        const F = window.Html5QrcodeSupportedFormats;
-        const formats = F ? [
-          F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E,
-          F.CODE_128, F.CODE_39, F.CODE_93, F.CODABAR, F.ITF, F.QR_CODE
-        ].filter(v => v !== undefined) : undefined;
-        const temp = new window.Html5Qrcode("reader", { formatsToSupport: formats, verbose: false });
-
-        const tries = [
-          createCanvasVariant(img, 1400, 0, false),
-          createCanvasVariant(img, 1400, 0, true),
-          createCanvasVariant(img, 1400, 90, false),
-          createCanvasVariant(img, 1400, 90, true)
+        const variants = [
+          createCanvasVariant(img, 1800, 0, false, false),
+          createCanvasVariant(img, 1600, 0, true, false),
+          createCanvasVariant(img, 1600, 0, false, true),
+          createCanvasVariant(img, 1600, 0, true, true),
+          createCanvasVariant(img, 1600, 90, false, false),
+          createCanvasVariant(img, 1600, 90, true, false)
         ];
 
-        for (let i = 0; i < tries.length; i++) {
-          try {
-            const f = await canvasToFile(tries[i]);
-            const decoded = await temp.scanFile(f, false);
-            if (decoded) {
-              try { temp.clear(); } catch (_) {}
-              return onBarcodeDetected(decoded);
-            }
-          } catch (_) {}
+        for (let d = 0; d < detectors.length; d++) {
+          for (let v = 0; v < variants.length; v++) {
+            try {
+              const hits = await detectors[d].detect(variants[v]);
+              if (hits && hits.length && hits[0].rawValue) {
+                onBarcodeDetected(hits[0].rawValue);
+                return;
+              }
+            } catch (_) {}
+          }
         }
-        try { temp.clear(); } catch (_) {}
-        setStatus("Barcode tidak terbaca dari foto. Pastikan foto tajam & terang, lalu coba lagi.", "err");
-        initCamera();
+
+        setStatus("Barcode tidak terbaca dari foto. Pastikan garis tidak buram/silau, lalu coba lagi.", "err");
       } catch (_) {
         setStatus("Gagal membaca foto barcode. Coba lagi.", "err");
-        initCamera();
       }
     }
 
-    window.addEventListener("pagehide", () => { stopAllCameras(); });
-    window.addEventListener("DOMContentLoaded", () => { initCamera(); });
+    /* ================= BOOTSTRAP ================= */
+    videoEl.addEventListener("loadedmetadata", updateEnginePill);
+    window.addEventListener("pagehide", () => { stopCamera(); });
+    window.addEventListener("DOMContentLoaded", async () => {
+      // Jalankan inisialisasi detector + kamera secara paralel agar instan
+      const nativePromise = initNativeDetector().then(d => { nativeDetector = d; updateEnginePill(); });
+      const wasmPromise = loadWasmBarcodeDetector();
+      await Promise.all([nativePromise, startCamera()]);
+      await wasmPromise;
+      if (!nativeDetector && !wasmDetector) {
+        setStatus("Mesin scanner gagal dimuat. Periksa koneksi internet lalu refresh halaman.", "err");
+      } else {
+        updateEnginePill();
+      }
+    });
   </script>
 </body>
 </html>
