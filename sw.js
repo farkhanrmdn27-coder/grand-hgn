@@ -1,8 +1,9 @@
-const CACHE_NAME = "grand-hgn-portal-v5";
+const CACHE_NAME = "grand-hgn-portal-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./scan.html",
+  "./logo-hgn.png",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
